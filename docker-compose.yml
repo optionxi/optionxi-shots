@@ -1,0 +1,8 @@
+services:
+  optionxi-shots:
+    container_name: optionxi-shots
+    build:
+      context: .
+    ports:
+      - "3008:3000"
+    restart: unless-stopped
