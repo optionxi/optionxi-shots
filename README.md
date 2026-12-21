@@ -1,17 +1,77 @@
-# Shots — Store Screenshot Generator
+<div align="center">
 
-Generate polished, store-ready app screenshots (**1080 × 1920 PNG**) for Google Play from a single config file. Drop in your real app screenshots, edit some text and colors, and export all scenes as individual PNGs or one `.zip`.
+# Shots
 
-No design tool needed — everything lives in `src/scenes.ts` and the preview updates live as you edit.
+**Store-ready Google Play screenshots from a single TypeScript file.**
 
-## Preview
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-![Shots — live preview of the scene editor](preview/screenshot.png)
+Drop in your app screenshots, edit text and colors, and export 1080 × 1920 PNGs one by one or as a `.zip`.
+
+[Gallery](#gallery) · [Editor](#editor) · [Getting started](#getting-started) · [Usage](#usage) · [Deployment](#deployment)
+
+</div>
+
+## Gallery
+
+Exported by this tool for [OptionXi](https://github.com/optionxi).
+
+### Google Play picks (1–8)
+
+<table>
+  <tr>
+    <td width="25%"><img src="preview/scenes/01-practice-trading.jpg" alt="practice trading"></td>
+    <td width="25%"><img src="preview/scenes/02-market-mood.jpg" alt="market mood"></td>
+    <td width="25%"><img src="preview/scenes/03-market-chart.jpg" alt="market chart"></td>
+    <td width="25%"><img src="preview/scenes/04-tools.jpg" alt="tools"></td>
+  </tr>
+  <tr>
+    <td width="25%"><img src="preview/scenes/05-live-trades.jpg" alt="live trades"></td>
+    <td width="25%"><img src="preview/scenes/06-alerts.jpg" alt="alerts"></td>
+    <td width="25%"><img src="preview/scenes/07-ai-stock.jpg" alt="ai stock"></td>
+    <td width="25%"><img src="preview/scenes/08-stock-picks.jpg" alt="stock picks"></td>
+  </tr>
+</table>
+
+<details>
+<summary><b>Extra scenes (9–16)</b></summary>
+
+<table>
+  <tr>
+    <td width="25%"><img src="preview/scenes/09-deploy-algo.jpg" alt="deploy algo"></td>
+    <td width="25%"><img src="preview/scenes/10-backtest.jpg" alt="backtest"></td>
+    <td width="25%"><img src="preview/scenes/11-screener.jpg" alt="screener"></td>
+    <td width="25%"><img src="preview/scenes/12-trading-report.jpg" alt="trading report"></td>
+  </tr>
+  <tr>
+    <td width="25%"><img src="preview/scenes/13-algo-signals.jpg" alt="algo signals"></td>
+    <td width="25%"><img src="preview/scenes/14-stock-detail.jpg" alt="stock detail"></td>
+    <td width="25%"><img src="preview/scenes/15-know-when-to-wait.jpg" alt="know when to wait"></td>
+    <td width="25%"><img src="preview/scenes/16-notifications.jpg" alt="notifications"></td>
+  </tr>
+</table>
+
+</details>
+
+## Editor
+
+Every scene renders live, side by side, with its own download button.
+
+![Scene editor](preview/screenshot.png)
+
+Hover over any phone and click to try a different screenshot without touching the code. This swap lasts until you reload the page.
+
+![Click to replace a screenshot](preview/replace.png)
 
 ## Features
 
 - **Single config file** — every scene is one block in `src/scenes.ts`
-- **Live preview** — edit the file, the page updates instantly
+- **Live preview** — edit the file, the page updates instantly (dev server)
+- **In-browser swap** — click a phone to try another image
 - **One-click export** — download a single scene or all of them as a `.zip`
 - **Store-ready size** — 1080 × 1920 PNGs, first 8 scenes marked as the Google Play picks
 - **Device frames** — `iphone`, `pixel`, or `none`, set globally or per phone
@@ -30,7 +90,13 @@ No design tool needed — everything lives in `src/scenes.ts` and the preview up
 
 ## Getting started
 
+Requires Node.js 20.9 or newer.
+
 ```bash
+# clone
+git clone https://github.com/optionxi/optionxi-shots.git
+cd optionxi-shots
+
 # install dependencies
 npm install
 
@@ -95,19 +161,49 @@ Helpers: `cx(width)` returns the x that horizontally centers an element of that 
 ## Project structure
 
 ```
-├── preview/              # screenshot used in this README
-├── public/
-│   └── shots/            # your raw app screenshots
-└── src/
-    ├── app/
-    │   ├── layout.tsx    # fonts and page metadata
-    │   └── page.tsx      # preview grid + PNG/zip export
-    ├── components/
-    │   └── Scene.tsx     # renders one scene
-    └── scenes.ts         # ← the only file you need to edit
+├── .github/workflows/deploy.yml   # build image and deploy over SSH
+├── preview/                       # images used in this README
+├── public/shots/                  # your raw app screenshots
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx             # fonts and page metadata
+│   │   └── page.tsx               # preview grid + PNG/zip export
+│   ├── components/
+│   │   ├── Phone.tsx              # device frames
+│   │   ├── Scene.tsx              # renders one scene
+│   │   └── screens.tsx            # built-in placeholder screens
+│   └── scenes.ts                  # ← edit this
+├── Dockerfile
+└── docker-compose.yml
 ```
+
+## Deployment
+
+### Docker
+
+```bash
+docker compose up -d --build
+```
+
+Open <http://localhost:3008>.
+
+### GitHub Actions
+
+A push to `master` builds an ARM64 image, pushes it to GHCR, then pulls and runs it on your server over SSH (port `3008`). Add these repository secrets:
+
+| Secret | Value |
+|---|---|
+| `SERVER_HOST` | Server IP or hostname |
+| `SERVER_USER` | SSH user with Docker access |
+| `SSH_PRIVATE_KEY` | Private key for that user |
+
+The server must be ARM64 to run the image.
 
 ## Google Play notes
 
 - Google Play displays up to **8** phone screenshots, so the first 8 scenes in `SCENES` are the ones to upload. The rest are extras.
 - Output size is 1080 × 1920 (9:16), which is accepted for phone screenshots.
+
+## License
+
+[MIT](LICENSE) © 2026 OptionXi
